@@ -11,3 +11,6 @@ client/dist/
 server/dist/
 *.tsbuildinfo
 tmp-export-check.*
+
+.vercel
+.env*
