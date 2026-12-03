@@ -1,0 +1,24 @@
+{
+  "name": "cashflow-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Modern cash flow & expense tracker (React + Express + PostgreSQL)",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm -w server run dev\" \"npm -w client run dev\"",
+    "build": "npm -w client run build && npm -w server run build",
+    "start": "npm -w server run start",
+    "test": "npm -w server run test",
+    "db:setup": "npm -w server run db:setup",
+    "db:import-petty-cash": "npm -w server run db:import-petty-cash"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
