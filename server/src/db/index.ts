@@ -20,10 +20,22 @@ export interface DatabaseHandle {
   close: () => Promise<void>;
 }
 
-const SCHEMA_PATH = path.resolve(__dirname, '../../sql/schema.sql');
+function resolveSchemaPath(): string {
+  const candidates = [
+    path.resolve(__dirname, '../../sql/schema.sql'),
+    path.resolve(process.cwd(), 'server/sql/schema.sql'),
+    path.resolve(process.cwd(), 'sql/schema.sql')
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  throw new Error(
+    `schema.sql not found. Looked in:\n${candidates.map((item) => ` - ${item}`).join('\n')}`
+  );
+}
 
 function readCoreSchema(): string {
-  return fs.readFileSync(SCHEMA_PATH, 'utf8');
+  return fs.readFileSync(resolveSchemaPath(), 'utf8');
 }
 
 async function createMemoryDatabase(): Promise<Db> {
@@ -59,8 +71,9 @@ export async function createDatabase(): Promise<DatabaseHandle> {
     const pool = new Pool({
       connectionString: config.databaseUrl,
       ssl: shouldUseSsl(config.databaseUrl) ? { rejectUnauthorized: false } : undefined,
-      max: 10,
-      idleTimeoutMillis: 30_000,
+      // Vercel serverless prefers a tiny pool; keep a normal pool for local/dev.
+      max: process.env.VERCEL ? 1 : 10,
+      idleTimeoutMillis: process.env.VERCEL ? 5_000 : 30_000,
       connectionTimeoutMillis: 15_000
     });
 
